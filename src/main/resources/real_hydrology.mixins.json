@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.real.hydrology.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FlowingFluidMixin",
+    "BucketItemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

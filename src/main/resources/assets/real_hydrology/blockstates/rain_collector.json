@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "fill=0": {
+      "model": "minecraft:block/cauldron"
+    },
+    "fill=1": {
+      "model": "minecraft:block/water_cauldron_level1"
+    },
+    "fill=2": {
+      "model": "minecraft:block/water_cauldron_level2"
+    },
+    "fill=3": {
+      "model": "minecraft:block/water_cauldron_full"
+    }
+  }
+}

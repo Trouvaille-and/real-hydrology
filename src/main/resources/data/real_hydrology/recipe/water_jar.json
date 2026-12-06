@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["B B", " B "],
+  "key": {"B":{"item":"minecraft:brick"}},
+  "result": {"id":"real_hydrology:water_jar","count":1}
+}

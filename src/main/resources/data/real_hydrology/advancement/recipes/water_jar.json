@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ingredient": {"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"minecraft:brick"}]}},
+    "recipe": {"trigger":"minecraft:recipe_unlocked","conditions":{"recipe":"real_hydrology:water_jar"}}
+  },
+  "requirements": [["ingredient","recipe"]],
+  "rewards": {"recipes":["real_hydrology:water_jar"]}
+}

@@ -1,0 +1,9 @@
+{
+  "block.real_hydrology.rain_collector": "雨水收集器",
+  "item.real_hydrology.hygrometer": "湿度计",
+  "item.real_hydrology.water_jar": "量水罐",
+  "real_hydrology.jar.volume": "罐内水量 %1$s/%2$s",
+  "real_hydrology.humidity": "当地相对湿度约 %s%%",
+  "real_hydrology.bucket.insufficient": "附近相连的水不足一桶",
+  "real_hydrology.collector.progress": "集雨进度 %1$s/%2$s"
+}
