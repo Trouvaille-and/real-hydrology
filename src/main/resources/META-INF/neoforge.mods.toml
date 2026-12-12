@@ -3,9 +3,9 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="real_hydrology"
-version="0.1.0"
+version="0.2.0"
 displayName="REAL · 水文与湿度"
-description="有限地表水、雨水收集与湿度测量"
+description="有限地表水、蒸发、凝结、渗流与湿度测量"
 [[mixins]]
 config="real_hydrology.mixins.json"
 [[dependencies.real_hydrology]]

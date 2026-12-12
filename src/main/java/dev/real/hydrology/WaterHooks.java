@@ -30,8 +30,13 @@ public final class WaterHooks {
         return SurfaceWater.flow(level, pos);
     }
 
+    public static boolean finiteMode(Level level) {
+        return !(level instanceof ServerLevel server) || HydrologySimulation.mode(server) != WaterMode.LENIENT;
+    }
+
     public static boolean pourIntoWater(Level level, BlockPos pos, Player player, ItemStack stack,
                                         net.minecraft.core.Direction face) {
+        if (level instanceof ServerLevel server && HydrologySimulation.mode(server) == WaterMode.LENIENT) return false;
         if (!SurfaceWater.pourBucket(level, pos, cell -> player == null || level.mayInteract(player, cell)
                 && player.mayUseItemAt(cell, face, stack))) return false;
         level.playSound(player, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS);
@@ -41,7 +46,11 @@ public final class WaterHooks {
 
     public static boolean tickWater(ServerLevel level, BlockPos pos, FluidState state) {
         if (!state.is(Fluids.WATER) && !state.is(Fluids.FLOWING_WATER)) return false;
-        if (level.getBlockState(pos).is(Blocks.WATER)) SurfaceWater.step(level, pos);
+        if (level.getBlockState(pos).is(Blocks.WATER)) {
+            HydrologySimulation.watch(level, pos);
+            if (HydrologySimulation.mode(level) == WaterMode.LENIENT) return false;
+            SurfaceWater.step(level, pos);
+        }
         // Water inside a waterlogged block stays in that block until collected.
         return true;
     }
@@ -49,6 +58,7 @@ public final class WaterHooks {
     public static InteractionResultHolder<ItemStack> takeShallowWater(Level level, Player player,
                                                                       InteractionHand hand, BlockHitResult hit) {
         if (hit.getType() != HitResult.Type.BLOCK) return null;
+        if (level instanceof ServerLevel server && HydrologySimulation.mode(server) == WaterMode.LENIENT) return null;
         BlockPos pos = hit.getBlockPos();
         int units = SurfaceWater.units(level, pos);
         if (units == 0 || units >= WaterBalance.CAPACITY) return null;

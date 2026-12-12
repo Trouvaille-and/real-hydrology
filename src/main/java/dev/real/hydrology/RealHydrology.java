@@ -30,6 +30,7 @@ public final class RealHydrology {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(this::fillTab);
+        HydrologyEvents.register();
     }
 
     private void fillTab(BuildCreativeModeTabContentsEvent event) {

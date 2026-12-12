@@ -38,7 +38,7 @@ abstract class BucketItemMixin extends Item {
     private void realHydrology$pourIntoWater(Player player, Level level, BlockPos pos,
                                                      BlockHitResult hit, ItemStack container,
                                                      CallbackInfoReturnable<Boolean> cir) {
-        if (this == Items.WATER_BUCKET && !level.dimensionType().ultraWarm()
+        if (this == Items.WATER_BUCKET && WaterHooks.finiteMode(level) && !level.dimensionType().ultraWarm()
                 && level.getBlockState(pos).is(Blocks.WATER)) {
             cir.setReturnValue(WaterHooks.pourIntoWater(level, pos, player,
                     container == null ? new ItemStack(Items.WATER_BUCKET) : container,

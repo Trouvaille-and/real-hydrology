@@ -25,19 +25,27 @@ public final class HydrologyApi {
         return SurfaceWater.take(level, pos, units, cell -> level.getWorldBorder().isWithinBounds(cell));
     }
 
-    /** Standalone relative humidity estimate in percent. */
+    /** Relative humidity in percent. */
     public static int relativeHumidity(Level level, BlockPos pos) {
+        return (int) Math.round(relativeHumidity01(level, pos) * 100);
+    }
+
+    public static double relativeHumidity01(Level level, BlockPos pos) {
+        return HydrologySimulation.relativeHumidity01(level, pos);
+    }
+
+    static double ambientHumidity01(Level level, BlockPos pos) {
         var biome = level.getBiome(pos).value();
         boolean rain = level.isRainingAt(pos);
         double temperature = biome.getBaseTemperature();
         double base = biome.hasPrecipitation() ? 60 - 17 * temperature : 25 - 6 * temperature;
-        int nearby = 0;
+        double nearby = 0;
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
                 BlockPos sample = pos.offset(x, -1, z);
-                if (level.hasChunkAt(sample)) nearby += SurfaceWater.units(level, sample);
+                if (level.hasChunkAt(sample)) nearby += HydrologySimulation.surfaceWaterMassGrams(level, sample) / WaterCycle.GRAMS_PER_UNIT;
             }
         }
-        return (int) Math.round(Math.clamp(base + (rain ? 28 : 0) + Math.min(20, nearby * 0.5), 5, 100));
+        return Math.clamp(base + (rain ? 28 : 0) + Math.min(20, nearby * 0.5), 5, 100) / 100;
     }
 }

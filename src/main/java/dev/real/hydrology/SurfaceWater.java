@@ -73,14 +73,14 @@ public final class SurfaceWater {
 
     static void step(ServerLevel level, BlockPos pos) {
         if (coastalSurface(level, pos) && units(level, pos) < WaterBalance.CAPACITY) {
-            write(level, pos, WaterBalance.CAPACITY);
+            HydrologySimulation.coastalRecharge(level, pos);
         }
         int remaining = units(level, pos);
         if (remaining == 0) {
             write(level, pos, 0);
             return;
         }
-        int falling = move(level, pos.below(), remaining, true);
+        int falling = move(level, pos, pos.below(), remaining, true);
         remaining -= falling;
         if (remaining > 0 && falling == 0) {
             int first = Math.floorMod(pos.asLong() + level.getGameTime(), OUTLETS.length);
@@ -88,9 +88,9 @@ public final class SurfaceWater {
                 BlockPos side = pos.relative(OUTLETS[(first + i) % OUTLETS.length]);
                 if (remaining >= WaterBalance.CAPACITY / 2 && canReceive(level, side)
                         && coastalSurface(level, side)) {
-                    if (units(level, side) < WaterBalance.CAPACITY) write(level, side, WaterBalance.CAPACITY);
+                    if (units(level, side) < WaterBalance.CAPACITY) HydrologySimulation.coastalRecharge(level, side);
                 } else {
-                    remaining -= move(level, side, remaining, false);
+                    remaining -= move(level, pos, side, remaining, false);
                 }
             }
         }
@@ -119,7 +119,7 @@ public final class SurfaceWater {
             BlockPos pos = frontier.remove();
             if (!canReceive(level, pos) || !accessible.test(pos)) continue;
             int amount = units(level, pos);
-            int added = Math.min(remaining, WaterBalance.CAPACITY - amount);
+            int added = Math.min(remaining, level instanceof ServerLevel server ? HydrologySimulation.capacity(server, pos) : WaterBalance.CAPACITY - amount);
             if (added > 0) plan.put(pos, amount + added);
             remaining -= added;
             if (amount == 0) continue;
@@ -137,7 +137,7 @@ public final class SurfaceWater {
             BlockPos pos = overflow.remove();
             if (!visited.add(pos) || !canReceive(level, pos) || !accessible.test(pos)) continue;
             int amount = units(level, pos);
-            int added = Math.min(remaining, WaterBalance.CAPACITY - amount);
+            int added = Math.min(remaining, level instanceof ServerLevel server ? HydrologySimulation.capacity(server, pos) : WaterBalance.CAPACITY - amount);
             if (added > 0) plan.put(pos, amount + added);
             remaining -= added;
         }
@@ -146,18 +146,22 @@ public final class SurfaceWater {
         return true;
     }
 
-    private static int move(ServerLevel level, BlockPos destination, int remaining, boolean down) {
+    private static int move(ServerLevel level, BlockPos source, BlockPos destination, int remaining, boolean down) {
         if (!canReceive(level, destination)) return 0;
         int amount = units(level, destination);
-        int moved = WaterBalance.transfer(remaining, amount, down);
-        if (moved > 0) write(level, destination, amount + moved);
+        int moved = Math.min(HydrologySimulation.capacity(level, destination), WaterBalance.transfer(remaining, amount, down));
+        if (moved > 0) {
+            double sourceK = HydrologySimulation.waterTemperatureK(level, source);
+            write(level, destination, amount + moved);
+            HydrologySimulation.mixWater(level, destination, amount, moved, sourceK);
+        }
         return moved;
     }
 
     static boolean add(ServerLevel level, BlockPos pos, int count) {
         if (count < 1 || count > WaterBalance.CAPACITY || !canReceive(level, pos)) return false;
         int old = units(level, pos);
-        if (old + count > WaterBalance.CAPACITY) return false;
+        if (count > HydrologySimulation.capacity(level, pos)) return false;
         write(level, pos, old + count);
         return true;
     }
@@ -197,6 +201,7 @@ public final class SurfaceWater {
         BlockState next = units == 0 ? Blocks.AIR.defaultBlockState()
                 : Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, WaterBalance.CAPACITY - units);
         level.setBlock(pos, next, Block.UPDATE_ALL);
+        HydrologySimulation.onWaterWrite(level, pos, units);
         if (units != 0) schedule(level, pos);
         for (Direction direction : CONNECTED) schedule(level, pos.relative(direction));
     }

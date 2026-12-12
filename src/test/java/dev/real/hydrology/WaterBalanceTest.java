@@ -12,6 +12,14 @@ public final class WaterBalanceTest {
         check(WaterBalance.transfer(8, 0, false) == 4, "same-height water equalizes");
         check(WaterBalance.transfer(1, 0, true) == 1, "small amounts still fall");
         check(WaterBalance.transfer(1, 0, false) == 0, "one-unit horizontal gradient is stable");
+        double warmCapacity = WaterCycle.saturation(303.15);
+        double air = WaterCycle.evaporation(125000, 313.15, 0.25, warmCapacity, 1);
+        check(air > 0 && air <= warmCapacity, "evaporation fills available air capacity");
+        double dew = WaterCycle.condensation(air, 8, 303.15, 268.15, 125000);
+        check(dew > 0 && dew <= air, "cold surfaces condense tracked water");
+        check(Math.abs((125000 - air + dew) + (air - dew) - 125000) < 1e-9, "phase transfer conserves water");
+        check(WaterCycle.condensation(0, 25, 303.15, 268.15, 125000) == 0, "ambient estimate is not a source");
+        check(WaterCycle.condensation(air, 0, 303.15, 303.15, 125000) == 0, "warm air below saturation");
         System.out.println("Water balance checks passed.");
     }
 

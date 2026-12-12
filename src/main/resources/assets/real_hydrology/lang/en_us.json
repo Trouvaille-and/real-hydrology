@@ -1,4 +1,5 @@
 {
+  "real_hydrology.humidity.detail": "RH %s%% · tracked vapor %s g · water below %s g at %s K · groundwater %s unit",
   "block.real_hydrology.rain_collector": "Rain Collector",
   "item.real_hydrology.hygrometer": "Hygrometer",
   "item.real_hydrology.water_jar": "Graduated Water Jar",
